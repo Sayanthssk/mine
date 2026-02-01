@@ -7,30 +7,29 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
 
   <style>
     :root{
-      --pink: #ff2d6d;
-      --rose: #ff6b9b;
-      --text: rgba(255,255,255,0.92);
-      --muted: rgba(255,255,255,0.78);
+      --pink:#ff2d6d;
+      --rose:#ff6b9b;
+      --text:rgba(255,255,255,.92);
+      --muted:rgba(255,255,255,.78);
+      --shadow:rgba(0,0,0,.55);
     }
-
     *{ box-sizing:border-box; }
 
     body{
       margin:0;
-      height:100vh;
-      overflow:hidden;
-      color: var(--text);
-      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      min-height:100vh;
+      overflow:hidden;           /* desktop stays locked */
+      color:var(--text);
+      font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
       background:#0b0b10;
-      cursor: none; /* desktop custom cursor */
+      cursor:none;               /* desktop custom cursor */
       touch-action: manipulation;
     }
 
-    /* FULLSCREEN BACKGROUND */
     .bg{
       position:fixed; inset:0;
       background:
@@ -41,38 +40,51 @@
       background-size:cover;
       background-position:center;
       filter:saturate(1.1) contrast(1.05);
-      transform:scale(1.05);
+      transform:scale(1.04);
     }
-
     .grain{
       position:fixed; inset:-50%;
       background-image:url("https://grainy-gradients.vercel.app/noise.svg");
-      opacity:0.10;
+      opacity:.10;
       pointer-events:none;
       transform:rotate(2deg);
     }
-
     .vignette{
       position:fixed; inset:0;
       background: radial-gradient(circle at center, transparent 40%, rgba(0,0,0,0.58) 92%);
       pointer-events:none;
     }
 
-    /* LAYOUT */
+    /* MAIN */
     .wrap{
       position:relative;
       height:100vh;
       display:grid;
       place-items:center;
-      padding:24px;
+      padding:14px;
+      transition: opacity .28s ease, visibility .28s ease, transform .28s ease;
+    }
+
+    /* hide card when popup */
+    body.popup-open .wrap{
+      opacity:0;
+      visibility:hidden;
+      pointer-events:none;
+      transform:scale(.98);
+    }
+    /* hide detached NO button too */
+    body.popup-open #noBtn{
+      opacity:0 !important;
+      visibility:hidden !important;
+      pointer-events:none !important;
     }
 
     .card{
-      width:min(920px, 95vw);
-      border-radius:28px;
+      width:min(960px, 96vw);
+      border-radius:24px;
       background: linear-gradient(135deg, rgba(255,255,255,0.18), rgba(255,255,255,0.06));
       border:1px solid rgba(255,255,255,0.20);
-      box-shadow: 0 28px 80px rgba(0,0,0,0.55);
+      box-shadow:0 28px 80px var(--shadow);
       backdrop-filter: blur(12px);
       overflow:hidden;
       position:relative;
@@ -86,9 +98,9 @@
       pointer-events:none;
     }
     @keyframes shine{
-      0%, 40% { transform: translateX(-35%) rotate(18deg); opacity: 0.0; }
+      0%, 40% { transform: translateX(-35%) rotate(18deg); opacity: 0; }
       55% { opacity: 1; }
-      85%,100% { transform: translateX(35%) rotate(18deg); opacity: 0.0; }
+      85%,100% { transform: translateX(35%) rotate(18deg); opacity: 0; }
     }
 
     .grid{
@@ -98,10 +110,9 @@
     }
 
     .left{
-      position:relative;
-      padding:34px;
+      padding:30px;
       background:
-        linear-gradient(180deg, rgba(0,0,0,0.15), rgba(0,0,0,0.60)),
+        linear-gradient(180deg, rgba(0,0,0,0.12), rgba(0,0,0,0.62)),
         url("https://images.unsplash.com/photo-1516574187841-cb9cc2ca948b?auto=format&fit=crop&w=1400&q=80");
       background-size:cover;
       background-position:center;
@@ -117,34 +128,34 @@
       border:1px solid rgba(255,255,255,0.18);
       color: var(--muted);
       font-weight:600;
-      font-size:0.95rem;
+      font-size:.95rem;
     }
 
     .title{
-      margin:20px 0 10px;
+      margin:18px 0 10px;
       font-family:"Playfair Display", serif;
-      font-size: clamp(2.2rem, 4vw, 3.2rem);
-      line-height:1.05;
-      text-shadow: 0 10px 30px rgba(0,0,0,0.45);
+      font-size: clamp(2.0rem, 5.2vw, 3.0rem);
+      line-height:1.06;
+      text-shadow:0 10px 30px rgba(0,0,0,0.45);
     }
 
     .subtitle{
       margin:0;
-      max-width: 34ch;
-      color: rgba(255,255,255,0.82);
-      font-size: 1.08rem;
-      line-height: 1.6;
+      max-width: 36ch;
+      color: rgba(255,255,255,0.86);
+      font-size: 1.05rem;
+      line-height:1.65;
     }
 
     .glowline{
       width:160px; height:2px;
-      margin:22px 0 0;
+      margin:20px 0 0;
       background: linear-gradient(90deg, transparent, rgba(255,255,255,0.75), transparent);
-      opacity:0.7;
+      opacity:.7;
     }
 
     .right{
-      padding:34px;
+      padding:30px;
       display:flex;
       flex-direction:column;
       justify-content:center;
@@ -153,85 +164,72 @@
 
     .ask{
       font-family:"Playfair Display", serif;
-      font-size:1.9rem;
-      margin:0 0 14px;
+      font-size: clamp(1.55rem, 4.8vw, 1.95rem);
+      margin:0 0 12px;
     }
 
     .typebox{
-      min-height: 132px;
-      padding: 16px 18px;
+      min-height: 128px;
+      padding: 14px 16px;
       border-radius: 18px;
       background: rgba(255,255,255,0.10);
       border: 1px solid rgba(255,255,255,0.16);
       box-shadow: 0 10px 30px rgba(0,0,0,0.20);
-      color: rgba(255,255,255,0.9);
+      color: rgba(255,255,255,0.92);
       line-height: 1.7;
-      font-size: 1.06rem;
+      font-size: 1.03rem;
       white-space: pre-wrap;
-      position: relative;
       overflow: hidden;
     }
 
-    /* stronger typing cursor */
     .caret{
       display:inline-block;
       width: 10px;
-      margin-left: 2px;
+      margin-left:2px;
       transform: translateY(2px);
-      animation: caretBlink 0.65s steps(1,end) infinite, caretGlow 1.8s ease-in-out infinite;
+      animation: caretBlink .65s steps(1,end) infinite;
       text-shadow: 0 0 14px rgba(255,107,155,0.9);
     }
     @keyframes caretBlink{ 50%{ opacity:0; } }
-    @keyframes caretGlow{
-      0%,100%{ filter: drop-shadow(0 0 0 rgba(255,107,155,0.0)); }
-      50%{ filter: drop-shadow(0 0 18px rgba(255,107,155,0.8)); }
-    }
 
-    /* ✅ BUTTONS SIDE-BY-SIDE (ALWAYS) */
     .buttons{
       display:flex;
-      gap: 16px;
-      margin-top: 18px;
+      gap: 12px;
+      margin-top: 16px;
       align-items:center;
       flex-wrap: nowrap;
     }
-
     .btnSlot{
       flex: 1 1 0;
+      min-width: 0;
+      height: 54px;
       display:flex;
       justify-content:center;
       align-items:center;
-      min-width: 140px;
-      height: 54px;
-      position: relative;
+      position:relative;
     }
 
     button{
+      width: 100%;
+      max-width: 220px;
       border:none;
       border-radius:999px;
-      padding: 14px 26px;
-      font-size: 1.05rem;
+      padding: 14px 14px;
+      font-size: 1.03rem;
       font-weight: 800;
       cursor: pointer;
-      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
       user-select:none;
-      letter-spacing:0.2px;
+      letter-spacing:.2px;
       white-space: nowrap;
+      transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
     }
-
     #yesBtn{
-      background: linear-gradient(135deg, #ff2d6d, #ff6b9b);
-      color: white;
+      background: linear-gradient(135deg, var(--pink), var(--rose));
+      color: #fff;
       box-shadow: 0 14px 30px rgba(255,45,109,0.28);
-      position: relative;
-      z-index: 2;
     }
-    #yesBtn:hover{
-      transform: translateY(-2px) scale(1.03);
-      box-shadow: 0 18px 40px rgba(255,45,109,0.40);
-    }
+    #yesBtn:active{ transform: scale(.98); }
 
-    /* NO BUTTON - will be moved outside card (fixed) by JS, but looks normal */
     #noBtn{
       background: rgba(255,255,255,0.12);
       color: rgba(255,255,255,0.92);
@@ -244,9 +242,9 @@
     }
 
     .hint{
-      margin:14px 0 0;
+      margin:12px 0 0;
       color: rgba(255,255,255,0.78);
-      font-size:0.95rem;
+      font-size:.95rem;
     }
 
     /* POPUP */
@@ -257,24 +255,26 @@
       place-items: center;
       pointer-events: none;
       z-index: 100;
-      padding: 18px;
+      padding: 14px;
     }
 
     .popup{
-      width: min(820px, 92vw);
-      border-radius: 28px;
-      background: linear-gradient(135deg, rgba(255,255,255,0.20), rgba(255,255,255,0.08));
+      width: min(860px, 94vw);
+      border-radius: 24px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.22), rgba(255,255,255,0.08));
       border: 1px solid rgba(255,255,255,0.22);
       box-shadow: 0 28px 85px rgba(0,0,0,0.70);
       backdrop-filter: blur(14px);
-      padding: 24px 20px;
+      padding: 20px 16px;
       text-align: center;
       opacity: 0;
       transform: translateY(16px) scale(0.98);
-      transition: opacity .55s ease, transform .55s ease;
+      transition: opacity .4s ease, transform .4s ease;
       pointer-events: none;
-      position: relative;
       overflow: hidden;
+      max-height: 86vh;
+      overflow-y: auto;         /* ✅ scroll inside popup if needed */
+      -webkit-overflow-scrolling: touch;
     }
 
     .popup.show{
@@ -284,44 +284,42 @@
     }
 
     .popup h2{
-      font-family: "Playfair Display", serif;
+      font-family:"Playfair Display", serif;
       margin: 0 0 10px;
-      font-size: clamp(1.55rem, 3.2vw, 2.35rem);
+      font-size: clamp(1.45rem, 5vw, 2.2rem);
     }
-
     .popup p{
       margin: 0;
-      color: rgba(255,255,255,0.92);
+      color: rgba(255,255,255,0.94);
       line-height: 1.85;
-      font-size: clamp(0.98rem, 2.8vw, 1.08rem);
+      font-size: clamp(.98rem, 3.4vw, 1.08rem);
       white-space: pre-wrap;
     }
-
     .popup .kisses{
-      margin-top: 14px;
-      font-size: clamp(1.6rem, 5vw, 2.2rem);
+      margin-top: 12px;
+      font-size: clamp(1.7rem, 7vw, 2.2rem);
       letter-spacing: 6px;
       animation: pulse 1.6s ease-in-out infinite;
       filter: drop-shadow(0 10px 20px rgba(0,0,0,0.35));
     }
-
     .popup .closeBtn{
-      margin-top: 16px;
+      margin-top: 14px;
+      max-width: 240px;
       background: rgba(255,255,255,0.12);
       color: rgba(255,255,255,0.92);
       border: 1px solid rgba(255,255,255,0.22);
-      padding: 12px 20px;
+      padding: 12px 16px;
       border-radius: 999px;
       cursor: pointer;
-      font-weight: 700;
+      font-weight: 800;
     }
+    .popup .closeBtn:active{ transform: scale(.98); }
 
     @keyframes pulse{
       0%,100%{ transform: scale(1); }
       50%{ transform: scale(1.06); }
     }
 
-    /* particles */
     .particle{
       position: fixed;
       left: 0; top: 0;
@@ -331,8 +329,6 @@
       filter: drop-shadow(0 10px 18px rgba(0,0,0,0.35));
       z-index: 120;
     }
-
-    /* falling petals */
     .petal{
       position: fixed;
       top: -40px;
@@ -342,7 +338,7 @@
       z-index: 2;
     }
 
-    /* CUSTOM CURSOR (desktop only; disabled on mobile in media query) */
+    /* desktop cursor */
     .cursorDot{
       position: fixed;
       width: 10px; height: 10px;
@@ -370,16 +366,53 @@
       50%{ transform: translate(-50%, -50%) scale(1.12); opacity: 1; }
     }
 
-    /* RESPONSIVE: keep buttons side-by-side on mobile too */
+    /* ✅ MOBILE: make page scrollable */
     @media (max-width: 860px){
-      .grid{ grid-template-columns:1fr; }
-      .left{ min-height: 260px; }
-      .buttons{ gap: 12px; }
-      .btnSlot{ min-width: 120px; height: 52px; }
-
-      /* mobile: use normal cursor (recommended) */
-      body{ cursor: auto; }
+      body{
+        cursor:auto;
+        overflow:auto;                 /* ✅ allow scrolling */
+        -webkit-overflow-scrolling: touch;
+      }
       .cursorDot,.cursorRing{ display:none; }
+
+      .wrap{
+        height:auto;                   /* ✅ not locked */
+        min-height:100vh;
+        padding:12px;
+        align-items:start;
+      }
+
+      .card{
+        width: 96vw;
+        border-radius:20px;
+      }
+
+      .grid{
+        grid-template-columns:1fr;
+        min-height:unset;
+      }
+
+      .left{
+        padding:20px;
+        min-height: 210px;
+      }
+      .right{ padding:18px; }
+
+      .typebox{ min-height: 110px; }
+
+      .buttons{ margin-top: 14px; gap: 10px; }
+      .btnSlot{ height: 52px; }
+      button{ max-width:none; font-size: 1rem; padding: 13px 10px; }
+
+      /* when popup open on mobile, still allow scroll inside popup */
+      body.popup-open{
+        overflow:hidden;
+      }
+    }
+
+    @media (max-width: 360px){
+      button{ font-size:.95rem; }
+      .tag{ font-size:.88rem; }
     }
   </style>
 </head>
@@ -389,11 +422,10 @@
   <div class="grain"></div>
   <div class="vignette"></div>
 
-  <!-- custom cursor -->
   <div class="cursorRing" id="cursorRing"></div>
   <div class="cursorDot" id="cursorDot"></div>
 
-  <main class="wrap">
+  <main class="wrap" id="mainWrap">
     <section class="card" id="card">
       <div class="shine"></div>
 
@@ -402,7 +434,7 @@
           <div class="tag">💗 Valentine Moment <span style="opacity:.7">•</span> cinematic</div>
           <h1 class="title">Hey love…</h1>
           <p class="subtitle">
-            I don’t want a cartoon moment.  
+            I don’t want a cartoon moment.
             I want a real one — the kind you remember.
           </p>
           <div class="glowline"></div>
@@ -415,24 +447,21 @@
             <span id="typeText"></span><span class="caret">|</span>
           </div>
 
-          <!-- ✅ side-by-side always -->
           <div class="buttons" id="buttonsRow">
             <div class="btnSlot" id="noSlot">
               <button id="noBtn" aria-label="No button">No 😔</button>
             </div>
-
             <div class="btnSlot">
               <button id="yesBtn">Yes 🥰</button>
             </div>
           </div>
 
-          <p class="hint">Tip: click <b>Yes</b> for the message 💞</p>
+          <p class="hint">Tip: tap <b>Yes</b> 💞</p>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- POPUP -->
   <div class="popupWrap">
     <div class="popup" id="popup">
       <div class="shine"></div>
@@ -450,13 +479,12 @@ deeply, endlessly, forever 💕
       </p>
 
       <div class="kisses">😘 💋 😘 💋 😘 💋 😘</div>
-
       <button class="closeBtn" id="closePopup">Close 💗</button>
     </div>
   </div>
 
   <script>
-    // ---------- TYPEWRITER ----------
+    // TYPEWRITER
     const typeEl = document.getElementById("typeText");
     const lines = [
       "I looked for the right words…",
@@ -466,25 +494,24 @@ deeply, endlessly, forever 💕
       "Will you be mine? 💗"
     ];
     let li = 0, ci = 0;
-    function typeLoop(){
+    (function typeLoop(){
       if (li >= lines.length) return;
       const current = lines[li];
       typeEl.textContent += current[ci] || "";
       ci++;
       const ch = current[ci-1];
-      const speed = (ch === "." || ch === "…") ? 130 : (28 + Math.random()*22);
+      const speed = (ch === "." || ch === "…") ? 120 : (24 + Math.random()*18);
 
       if (ci > current.length){
         typeEl.textContent += "\n";
         li++; ci = 0;
-        setTimeout(typeLoop, 520);
+        setTimeout(typeLoop, 420);
       } else {
         setTimeout(typeLoop, speed);
       }
-    }
-    typeLoop();
+    })();
 
-    // ---------- PARTICLES ----------
+    // PARTICLES
     function particle(x, y, emoji, size=22){
       const el = document.createElement("div");
       el.className = "particle";
@@ -495,7 +522,7 @@ deeply, endlessly, forever 💕
       document.body.appendChild(el);
 
       const angle = Math.random() * Math.PI * 2;
-      const dist = 80 + Math.random() * 160;
+      const dist = 70 + Math.random() * 150;
       const dx = Math.cos(angle) * dist;
       const dy = Math.sin(angle) * dist - 70;
 
@@ -504,34 +531,33 @@ deeply, endlessly, forever 💕
 
       el.animate([
         { transform:`translate(-50%, -50%) translate(0,0) rotate(0deg) scale(${scale})`, opacity:1 },
-        { transform:`translate(-50%, -50%) translate(${dx}px, ${dy}px) rotate(${rot}deg) scale(${scale*1.2})`, opacity:0 }
-      ], { duration: 1200 + Math.random()*700, easing:"cubic-bezier(.2,.8,.2,1)" });
+        { transform:`translate(-50%, -50%) translate(${dx}px, ${dy}px) rotate(${rot}deg) scale(${scale*1.15})`, opacity:0 }
+      ], { duration: 1100 + Math.random()*650, easing:"cubic-bezier(.2,.8,.2,1)" });
 
-      setTimeout(()=> el.remove(), 2100);
+      setTimeout(()=> el.remove(), 2000);
     }
-
     function burst(x, y, emojis, count){
       for(let i=0;i<count;i++){
         particle(x, y, emojis[Math.floor(Math.random()*emojis.length)], 16 + Math.random()*18);
       }
     }
 
-    // ---------- KISS SHOWER ----------
+    // KISS SHOWER
     function kissShower(){
       const kisses = ["😘","💋","😘","💋","💞","💗","✨"];
       let i = 0;
       const timer = setInterval(()=>{
-        const x = Math.random() * window.innerWidth;
-        const y = Math.random() * (window.innerHeight*0.55) + window.innerHeight*0.15;
+        const x = Math.random() * innerWidth;
+        const y = Math.random() * (innerHeight*0.55) + innerHeight*0.15;
         burst(x, y, kisses, 10);
         i++;
-        if(i > 28) clearInterval(timer);
-      }, 120);
+        if(i > 26) clearInterval(timer);
+      }, 130);
     }
 
-    // ---------- FALLING PETALS ----------
+    // PETALS
     const petals = ["🌸","🌷","💮","🌹"];
-    function spawnPetal(){
+    setInterval(()=>{
       const p = document.createElement("div");
       p.className = "petal";
       p.textContent = petals[Math.floor(Math.random()*petals.length)];
@@ -547,205 +573,146 @@ deeply, endlessly, forever 💕
       ], { duration: dur*1000, easing:"linear", fill:"forwards" });
 
       setTimeout(()=> p.remove(), dur*1000 + 600);
-    }
-    setInterval(spawnPetal, 320);
+    }, 340);
 
-    // ---------- POPUP ----------
+    // POPUP
     const yesBtn = document.getElementById("yesBtn");
     const popup = document.getElementById("popup");
     const closePopup = document.getElementById("closePopup");
 
+    function openPopup(){
+      document.body.classList.add("popup-open");
+      popup.classList.add("show");
+    }
+    function closePopupFn(){
+      popup.classList.remove("show");
+      document.body.classList.remove("popup-open");
+      burst(innerWidth/2, innerHeight/2, ["✨","💞","💗"], 16);
+    }
+
     yesBtn.addEventListener("click", ()=>{
       const r = yesBtn.getBoundingClientRect();
       burst(r.left + r.width/2, r.top + r.height/2, ["💖","💞","✨","🥰","😍","💘"], 26);
-
       yesBtn.textContent = "YES!!! 💖😍";
-      yesBtn.style.transform = "translateY(-2px) scale(1.05)";
-
-      popup.classList.add("show");
+      openPopup();
       kissShower();
     });
+    closePopup.addEventListener("click", closePopupFn);
 
-    closePopup.addEventListener("click", ()=>{
-      popup.classList.remove("show");
-      burst(window.innerWidth/2, window.innerHeight/2, ["✨","💞","💗"], 16);
-    });
-
-    // ---------- ✅ NO BUTTON: starts side-by-side INSIDE CARD,
-    // then ESCAPES OUTSIDE CARD (anywhere on screen), mobile-safe ----------
+    // NO BUTTON ESCAPE
     const noBtn = document.getElementById("noBtn");
     const noSlot = document.getElementById("noSlot");
     const card = document.getElementById("card");
 
     const EDGE_PADDING = 14;
-    const YES_SAFE_RADIUS = 220; // keep away from yes
-    const SAFE_DISTANCE_DESKTOP = 140;
-    const SAFE_DISTANCE_MOBILE  = 90;
-
+    const YES_SAFE_RADIUS = 220;
     const isTouch = matchMedia("(hover: none) and (pointer: coarse)").matches;
-    const SAFE_DISTANCE = isTouch ? SAFE_DISTANCE_MOBILE : SAFE_DISTANCE_DESKTOP;
+    const SAFE_DISTANCE = isTouch ? 85 : 140;
 
-    function clamp(n, min, max){ return Math.max(min, Math.min(n, max)); }
-    function rectCenter(rect){ return { x: rect.left + rect.width/2, y: rect.top + rect.height/2 }; }
-    function dist(ax, ay, bx, by){ const dx=ax-bx, dy=ay-by; return Math.hypot(dx,dy); }
+    const clamp = (n,min,max)=>Math.max(min,Math.min(n,max));
+    const center = (r)=>({x:r.left+r.width/2,y:r.top+r.height/2});
+    const dist = (ax,ay,bx,by)=>Math.hypot(ax-bx,ay-by);
 
-    // Move NO button out of card but keep its "slot" size so layout stays side-by-side
-    function detachNoButtonToBody(){
+    function detachNo(){
       if (noBtn.dataset.detached === "1") return;
-
-      // lock slot size (keeps side-by-side look)
       const r = noBtn.getBoundingClientRect();
       noSlot.style.width = r.width + "px";
       noSlot.style.height = r.height + "px";
 
-      // append to body and place exactly where it was
       document.body.appendChild(noBtn);
       noBtn.style.position = "fixed";
       noBtn.style.left = (r.left + r.width/2) + "px";
       noBtn.style.top  = (r.top + r.height/2) + "px";
       noBtn.style.transform = "translate(-50%, -50%)";
       noBtn.style.zIndex = "999";
-      noBtn.style.transition = "left 0.26s ease, top 0.26s ease, transform 0.16s ease";
-
+      noBtn.style.transition = "left .26s ease, top .26s ease, transform .16s ease";
       noBtn.dataset.detached = "1";
     }
 
-    // keeps NO away from YES and also avoid hiding under card too much
-    function pickSafeTarget(px, py){
-      const btnRect = noBtn.getBoundingClientRect();
-      const vw = window.innerWidth, vh = window.innerHeight;
+    function pick(px,py){
+      const br = noBtn.getBoundingClientRect();
+      const bc = center(br);
+      const yr = yesBtn.getBoundingClientRect();
+      const yc = center(yr);
 
-      const yesRect = yesBtn.getBoundingClientRect();
-      const yesC = rectCenter(yesRect);
+      const vx = bc.x - px, vy = bc.y - py;
+      const mag = Math.max(1, Math.hypot(vx,vy));
+      const ux = vx/mag, uy = vy/mag;
 
-      // vector away from pointer
-      const btnC = rectCenter(btnRect);
-      const vx = btnC.x - px, vy = btnC.y - py;
-      const mag = Math.max(1, Math.hypot(vx, vy));
-      const ux = vx / mag, uy = vy / mag;
+      const jump = (isTouch ? 190 : 240) + Math.random()*(isTouch ? 160 : 220);
+      let x = bc.x + ux*jump + (Math.random()*140 - 70);
+      let y = bc.y + uy*jump + (Math.random()*140 - 70);
 
-      const jump = (isTouch ? 200 : 240) + Math.random() * (isTouch ? 180 : 220);
+      x = clamp(x, EDGE_PADDING + br.width/2, innerWidth - EDGE_PADDING - br.width/2);
+      y = clamp(y, EDGE_PADDING + br.height/2, innerHeight - EDGE_PADDING - br.height/2);
 
-      let x = btnC.x + ux * jump + (Math.random()*140 - 70);
-      let y = btnC.y + uy * jump + (Math.random()*140 - 70);
-
-      // clamp to screen
-      x = clamp(x, EDGE_PADDING + btnRect.width/2, vw - EDGE_PADDING - btnRect.width/2);
-      y = clamp(y, EDGE_PADDING + btnRect.height/2, vh - EDGE_PADDING - btnRect.height/2);
-
-      // avoid YES zone
-      let tries = 0;
-      while (dist(x,y, yesC.x, yesC.y) < YES_SAFE_RADIUS && tries < 14){
-        x = EDGE_PADDING + btnRect.width/2 + Math.random()*(vw - (EDGE_PADDING*2 + btnRect.width));
-        y = EDGE_PADDING + btnRect.height/2 + Math.random()*(vh - (EDGE_PADDING*2 + btnRect.height));
+      let tries=0;
+      while(dist(x,y,yc.x,yc.y) < YES_SAFE_RADIUS && tries<14){
+        x = EDGE_PADDING + br.width/2 + Math.random()*(innerWidth - (EDGE_PADDING*2 + br.width));
+        y = EDGE_PADDING + br.height/2 + Math.random()*(innerHeight - (EDGE_PADDING*2 + br.height));
         tries++;
       }
 
-      // also avoid being hidden behind the card too much: if target is inside card, push it out a bit
-      const cardRect = card.getBoundingClientRect();
-      const insideCard =
-        x > cardRect.left && x < cardRect.right &&
-        y > cardRect.top && y < cardRect.bottom;
-
-      if (insideCard){
-        // push towards nearest edge of card
-        const leftGap = Math.abs(x - cardRect.left);
-        const rightGap = Math.abs(cardRect.right - x);
-        const topGap = Math.abs(y - cardRect.top);
-        const bottomGap = Math.abs(cardRect.bottom - y);
-
-        const min = Math.min(leftGap, rightGap, topGap, bottomGap);
-        if (min === leftGap)  x = clamp(cardRect.left - 60, EDGE_PADDING + btnRect.width/2, vw - EDGE_PADDING - btnRect.width/2);
-        if (min === rightGap) x = clamp(cardRect.right + 60, EDGE_PADDING + btnRect.width/2, vw - EDGE_PADDING - btnRect.width/2);
-        if (min === topGap)   y = clamp(cardRect.top - 60, EDGE_PADDING + btnRect.height/2, vh - EDGE_PADDING - btnRect.height/2);
-        if (min === bottomGap)y = clamp(cardRect.bottom + 60, EDGE_PADDING + btnRect.height/2, vh - EDGE_PADDING - btnRect.height/2);
+      const cr = card.getBoundingClientRect();
+      const inside = x>cr.left && x<cr.right && y>cr.top && y<cr.bottom;
+      if(inside){
+        // push out
+        x = clamp(cr.right + 70, EDGE_PADDING + br.width/2, innerWidth - EDGE_PADDING - br.width/2);
       }
-
       return {x,y};
     }
 
-    function runAwayFrom(px, py){
-      detachNoButtonToBody();
-
-      const t = pickSafeTarget(px, py);
-
+    function runAway(px,py){
+      if (document.body.classList.contains("popup-open")) return;
+      detachNo();
+      const t = pick(px,py);
       noBtn.classList.add("panic");
       noBtn.style.left = t.x + "px";
       noBtn.style.top  = t.y + "px";
-
       burst(t.x, t.y, ["💗","✨","💞"], 10);
       setTimeout(()=> noBtn.classList.remove("panic"), 220);
     }
 
-    // Use pointer events so it works on desktop + mobile
-    let rafLock = false;
-    window.addEventListener("pointermove", (e)=>{
-      if (rafLock) return;
-      rafLock = true;
+    let lock=false;
+    addEventListener("pointermove",(e)=>{
+      if(lock) return;
+      lock=true;
       requestAnimationFrame(()=>{
-        rafLock = false;
-
-        // if popup is open, keep things calm
-        if (popup.classList.contains("show")) return;
-
-        // if not detached yet, measure from current button position
+        lock=false;
+        if(document.body.classList.contains("popup-open")) return;
         const r = noBtn.getBoundingClientRect();
-        const c = rectCenter(r);
-
-        // distance check (avoid “stuck to cursor”)
-        const d = dist(e.clientX, e.clientY, c.x, c.y);
-        if (d < SAFE_DISTANCE){
-          runAwayFrom(e.clientX, e.clientY);
-        }
+        const c = center(r);
+        if(dist(e.clientX,e.clientY,c.x,c.y) < SAFE_DISTANCE) runAway(e.clientX,e.clientY);
       });
-    }, {passive:true});
+    },{passive:true});
 
-    // If they try to tap/click NO, it escapes
-    noBtn.addEventListener("pointerdown", (e)=>{
+    noBtn.addEventListener("pointerdown",(e)=>{
       e.preventDefault();
-      runAwayFrom(e.clientX, e.clientY);
+      runAway(e.clientX,e.clientY);
     });
 
-    // Keep NO in bounds on resize (after detaching)
-    window.addEventListener("resize", ()=>{
-      if (noBtn.dataset.detached !== "1") return;
-      const r = noBtn.getBoundingClientRect();
-      const x = clamp(r.left + r.width/2, EDGE_PADDING + r.width/2, window.innerWidth - EDGE_PADDING - r.width/2);
-      const y = clamp(r.top + r.height/2, EDGE_PADDING + r.height/2, window.innerHeight - EDGE_PADDING - r.height/2);
-      noBtn.style.left = x + "px";
-      noBtn.style.top  = y + "px";
-    });
-
-    // ---------- CUSTOM CURSOR (desktop only) ----------
+    // DESKTOP CURSOR
     const dot = document.getElementById("cursorDot");
     const ring = document.getElementById("cursorRing");
+    if(!isTouch){
+      let mx=innerWidth/2,my=innerHeight/2, rx=mx, ry=my;
 
-    if (!isTouch){
-      let mx = window.innerWidth/2, my = window.innerHeight/2;
-      let rx = mx, ry = my;
-
-      window.addEventListener("mousemove", (e)=>{
-        mx = e.clientX; my = e.clientY;
-        dot.style.left = mx + "px";
-        dot.style.top  = my + "px";
-
-        if (Math.random() < 0.22){
-          particle(mx, my, ["✨","💗","💞"][Math.floor(Math.random()*3)], 14 + Math.random()*10);
+      addEventListener("mousemove",(e)=>{
+        mx=e.clientX; my=e.clientY;
+        dot.style.left=mx+"px";
+        dot.style.top=my+"px";
+        if(!document.body.classList.contains("popup-open") && Math.random()<.18){
+          particle(mx,my,["✨","💗","💞"][Math.floor(Math.random()*3)], 12+Math.random()*10);
         }
-      }, {passive:true});
+      },{passive:true});
 
-      function animateRing(){
-        rx += (mx - rx) * 0.14;
-        ry += (my - ry) * 0.14;
-        ring.style.left = rx + "px";
-        ring.style.top  = ry + "px";
-        requestAnimationFrame(animateRing);
-      }
-      animateRing();
-
-      window.addEventListener("click", (e)=>{
-        burst(e.clientX, e.clientY, ["✨","💗","💞"], 12);
-      }, {passive:true});
+      (function anim(){
+        rx += (mx-rx)*.14;
+        ry += (my-ry)*.14;
+        ring.style.left=rx+"px";
+        ring.style.top=ry+"px";
+        requestAnimationFrame(anim);
+      })();
     }
   </script>
 </body>
