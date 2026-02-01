@@ -16,17 +16,19 @@
       --text:rgba(255,255,255,.92);
       --muted:rgba(255,255,255,.78);
       --shadow:rgba(0,0,0,.55);
+      --glass:rgba(255,255,255,.12);
+      --border:rgba(255,255,255,.18);
     }
     *{ box-sizing:border-box; }
 
     body{
       margin:0;
       min-height:100vh;
-      overflow:hidden;           /* desktop stays locked */
+      overflow:hidden;             /* desktop locked */
       color:var(--text);
       font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
       background:#0b0b10;
-      cursor:none;               /* desktop custom cursor */
+      cursor:none;                 /* desktop custom cursor */
       touch-action: manipulation;
     }
 
@@ -126,7 +128,7 @@
       border-radius:999px;
       background: rgba(255,255,255,0.14);
       border:1px solid rgba(255,255,255,0.18);
-      color: var(--muted);
+      color: rgba(255,255,255,0.78);
       font-weight:600;
       font-size:.95rem;
     }
@@ -273,7 +275,7 @@
       pointer-events: none;
       overflow: hidden;
       max-height: 86vh;
-      overflow-y: auto;         /* ✅ scroll inside popup if needed */
+      overflow-y: auto;
       -webkit-overflow-scrolling: touch;
     }
 
@@ -302,6 +304,50 @@
       animation: pulse 1.6s ease-in-out infinite;
       filter: drop-shadow(0 10px 20px rgba(0,0,0,0.35));
     }
+
+    /* Fingerprint hold area */
+    .sealArea{
+      margin-top: 16px;
+      display:grid;
+      gap:10px;
+      justify-items:center;
+    }
+    .sealHint{
+      color: rgba(255,255,255,0.88);
+      font-size: .95rem;
+      line-height: 1.4;
+    }
+
+    .fingerBtn{
+      width:min(360px, 92%);
+      height:58px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.12);
+      color: rgba(255,255,255,0.92);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      font-weight:900;
+      letter-spacing:.2px;
+      position: relative;
+      overflow:hidden;
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .fingerBtn strong{ font-weight: 900; }
+    .fingerBtn .emoji{ font-size: 1.3rem; }
+
+    .progressBar{
+      position:absolute;
+      left:0; top:0; bottom:0;
+      width:0%;
+      background: linear-gradient(90deg, rgba(255,45,109,0.38), rgba(255,107,155,0.28));
+      transition: width .04s linear;
+      pointer-events:none;
+    }
+
     .popup .closeBtn{
       margin-top: 14px;
       max-width: 240px;
@@ -338,7 +384,87 @@
       z-index: 2;
     }
 
+    /* Certificate overlay */
+    .certOverlay{
+      position: fixed;
+      inset:0;
+      z-index: 500;
+      display:none;
+      background:
+        radial-gradient(900px 600px at 20% 20%, rgba(255,45,109,0.20), transparent 60%),
+        radial-gradient(900px 600px at 85% 30%, rgba(255,205,230,0.18), transparent 60%),
+        linear-gradient(180deg, rgba(0,0,0,0.58), rgba(0,0,0,0.80));
+      padding: 14px;
+      overflow:auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .certOverlay.show{ display:block; }
+
+    .certCard{
+      width: min(920px, 96vw);
+      margin: 18px auto;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.10);
+      border: 1px solid rgba(255,255,255,0.22);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 30px 90px rgba(0,0,0,0.65);
+      overflow:hidden;
+    }
+    .certHeader{
+      padding: 18px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.16);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .certHeader h3{
+      margin:0;
+      font-family:"Playfair Display", serif;
+      font-size: clamp(1.25rem, 4.5vw, 1.8rem);
+    }
+    .certActions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    .certActions button{
+      max-width:none;
+      width:auto;
+      padding: 10px 14px;
+      font-size: .95rem;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.10);
+      color: rgba(255,255,255,0.92);
+      border-radius: 999px;
+      cursor:pointer;
+      font-weight: 900;
+    }
+
+    .canvasWrap{
+      padding: 16px;
+      display:grid;
+      gap:12px;
+      justify-items:center;
+    }
+    canvas{
+      width: 100%;
+      max-width: 860px;
+      height: auto;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.06);
+    }
+    .certNote{
+      color: rgba(255,255,255,0.80);
+      font-size: .92rem;
+      text-align:center;
+      padding: 0 12px 18px;
+    }
+
     /* desktop cursor */
+    .cursorDot,.cursorRing{ display:none; } /* enabled only on desktop */
     .cursorDot{
       position: fixed;
       width: 10px; height: 10px;
@@ -370,49 +496,30 @@
     @media (max-width: 860px){
       body{
         cursor:auto;
-        overflow:auto;                 /* ✅ allow scrolling */
+        overflow:auto;                 /* scroll allowed on mobile */
         -webkit-overflow-scrolling: touch;
       }
-      .cursorDot,.cursorRing{ display:none; }
-
+      body.popup-open{ overflow:hidden; } /* popup open = lock background scroll */
       .wrap{
-        height:auto;                   /* ✅ not locked */
+        height:auto;
         min-height:100vh;
         padding:12px;
         align-items:start;
       }
-
-      .card{
-        width: 96vw;
-        border-radius:20px;
-      }
-
-      .grid{
-        grid-template-columns:1fr;
-        min-height:unset;
-      }
-
-      .left{
-        padding:20px;
-        min-height: 210px;
-      }
+      .card{ width: 96vw; border-radius:20px; }
+      .grid{ grid-template-columns:1fr; min-height:unset; }
+      .left{ padding:20px; min-height: 210px; }
       .right{ padding:18px; }
-
       .typebox{ min-height: 110px; }
-
       .buttons{ margin-top: 14px; gap: 10px; }
       .btnSlot{ height: 52px; }
       button{ max-width:none; font-size: 1rem; padding: 13px 10px; }
-
-      /* when popup open on mobile, still allow scroll inside popup */
-      body.popup-open{
-        overflow:hidden;
-      }
+      .hint{ margin-top: 10px; font-size: .92rem; }
     }
 
-    @media (max-width: 360px){
-      button{ font-size:.95rem; }
-      .tag{ font-size:.88rem; }
+    @media (min-width: 861px){
+      body{ cursor:none; overflow:hidden; }
+      .cursorDot,.cursorRing{ display:block; }
     }
   </style>
 </head>
@@ -479,12 +586,51 @@ deeply, endlessly, forever 💕
       </p>
 
       <div class="kisses">😘 💋 😘 💋 😘 💋 😘</div>
+
+      <!-- ✅ Fingerprint hold-to-seal -->
+      <div class="sealArea">
+        <div class="sealHint">
+          💍 <b>Hold your finger here</b> to seal it…<br/>
+          (keep holding until it completes)
+        </div>
+
+        <div class="fingerBtn" id="fingerBtn" role="button" aria-label="Hold to seal">
+          <div class="progressBar" id="holdProgress"></div>
+          <span class="emoji">🫶</span>
+          <strong>Hold to seal with fingerprint</strong>
+          <span class="emoji">🫶</span>
+        </div>
+
+        <div class="sealHint" id="holdStatus" style="opacity:.9;">
+          It will open your marriage certificate ✨
+        </div>
+      </div>
+
       <button class="closeBtn" id="closePopup">Close 💗</button>
     </div>
   </div>
 
+  <!-- ✅ Certificate Overlay -->
+  <div class="certOverlay" id="certOverlay">
+    <div class="certCard">
+      <div class="certHeader">
+        <h3>Marriage Certificate 💍</h3>
+        <div class="certActions">
+          <button id="downloadCertBtn">Download</button>
+          <button id="closeCertBtn">Close</button>
+        </div>
+      </div>
+      <div class="canvasWrap">
+        <canvas id="certCanvas" width="1600" height="1000"></canvas>
+      </div>
+      <div class="certNote">
+        If auto-download doesn’t start on some phones, tap <b>Download</b> above 💗
+      </div>
+    </div>
+  </div>
+
   <script>
-    // TYPEWRITER
+    // ---------------- TYPEWRITER ----------------
     const typeEl = document.getElementById("typeText");
     const lines = [
       "I looked for the right words…",
@@ -511,7 +657,7 @@ deeply, endlessly, forever 💕
       }
     })();
 
-    // PARTICLES
+    // ---------------- PARTICLES ----------------
     function particle(x, y, emoji, size=22){
       const el = document.createElement("div");
       el.className = "particle";
@@ -542,7 +688,7 @@ deeply, endlessly, forever 💕
       }
     }
 
-    // KISS SHOWER
+    // ---------------- KISS SHOWER ----------------
     function kissShower(){
       const kisses = ["😘","💋","😘","💋","💞","💗","✨"];
       let i = 0;
@@ -555,7 +701,7 @@ deeply, endlessly, forever 💕
       }, 130);
     }
 
-    // PETALS
+    // ---------------- PETALS ----------------
     const petals = ["🌸","🌷","💮","🌹"];
     setInterval(()=>{
       const p = document.createElement("div");
@@ -575,7 +721,7 @@ deeply, endlessly, forever 💕
       setTimeout(()=> p.remove(), dur*1000 + 600);
     }, 340);
 
-    // POPUP
+    // ---------------- POPUP ----------------
     const yesBtn = document.getElementById("yesBtn");
     const popup = document.getElementById("popup");
     const closePopup = document.getElementById("closePopup");
@@ -599,7 +745,7 @@ deeply, endlessly, forever 💕
     });
     closePopup.addEventListener("click", closePopupFn);
 
-    // NO BUTTON ESCAPE
+    // ---------------- NO BUTTON ESCAPE ----------------
     const noBtn = document.getElementById("noBtn");
     const noSlot = document.getElementById("noSlot");
     const card = document.getElementById("card");
@@ -656,7 +802,6 @@ deeply, endlessly, forever 💕
       const cr = card.getBoundingClientRect();
       const inside = x>cr.left && x<cr.right && y>cr.top && y<cr.bottom;
       if(inside){
-        // push out
         x = clamp(cr.right + 70, EDGE_PADDING + br.width/2, innerWidth - EDGE_PADDING - br.width/2);
       }
       return {x,y};
@@ -691,12 +836,195 @@ deeply, endlessly, forever 💕
       runAway(e.clientX,e.clientY);
     });
 
-    // DESKTOP CURSOR
+    // ---------------- CERTIFICATE (HOLD TO SEAL) ----------------
+    const fingerBtn = document.getElementById("fingerBtn");
+    const holdProgress = document.getElementById("holdProgress");
+    const holdStatus = document.getElementById("holdStatus");
+
+    const certOverlay = document.getElementById("certOverlay");
+    const certCanvas = document.getElementById("certCanvas");
+    const downloadCertBtn = document.getElementById("downloadCertBtn");
+    const closeCertBtn = document.getElementById("closeCertBtn");
+
+    // Put your names here 👇
+    const GROOM_NAME = "Sayanth S Kumar";
+    const BRIDE_NAME = "Surya CE";
+
+    let holdTimer = null;
+    let holdStart = 0;
+    const HOLD_MS = 1800;
+
+    function drawCertificate(){
+      const ctx = certCanvas.getContext("2d");
+      const W = certCanvas.width, H = certCanvas.height;
+
+      // background
+      const grad = ctx.createLinearGradient(0,0,W,H);
+      grad.addColorStop(0, "#fff7fb");
+      grad.addColorStop(0.55, "#fff");
+      grad.addColorStop(1, "#f7fbff");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0,0,W,H);
+
+      // border
+      ctx.strokeStyle = "rgba(255,45,109,0.55)";
+      ctx.lineWidth = 8;
+      ctx.strokeRect(40,40,W-80,H-80);
+
+      // inner border
+      ctx.strokeStyle = "rgba(0,0,0,0.08)";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(70,70,W-140,H-140);
+
+      // soft hearts watermark
+      ctx.globalAlpha = 0.09;
+      ctx.font = "120px Inter";
+      ctx.fillStyle = "#ff2d6d";
+      for (let i=0;i<9;i++){
+        ctx.fillText("💗", 140 + i*160, 220 + (i%2)*70);
+      }
+      ctx.globalAlpha = 1;
+
+      // title
+      ctx.fillStyle = "#111";
+      ctx.textAlign = "center";
+      ctx.font = "700 72px 'Playfair Display'";
+      ctx.fillText("MARRIAGE CERTIFICATE", W/2, 180);
+
+      // subtitle
+      ctx.fillStyle = "rgba(0,0,0,0.70)";
+      ctx.font = "600 28px Inter";
+      ctx.fillText("This certifies that the hearts below are officially sealed 💍", W/2, 235);
+
+      // names
+      ctx.fillStyle = "#ff2d6d";
+      ctx.font = "700 62px 'Playfair Display'";
+      ctx.fillText(BRIDE_NAME, W/2, 420);
+
+      ctx.fillStyle = "rgba(0,0,0,0.55)";
+      ctx.font = "800 34px Inter";
+      ctx.fillText("and", W/2, 485);
+
+      ctx.fillStyle = "#ff2d6d";
+      ctx.font = "700 62px 'Playfair Display'";
+      ctx.fillText(GROOM_NAME, W/2, 570);
+
+      // message
+      ctx.fillStyle = "rgba(0,0,0,0.78)";
+      ctx.font = "500 30px Inter";
+      ctx.fillText("…promise to choose each other every tomorrow.", W/2, 665);
+
+      // date
+      const d = new Date();
+      const dateStr = d.toLocaleDateString(undefined, { year:"numeric", month:"long", day:"numeric" });
+      ctx.fillStyle = "rgba(0,0,0,0.60)";
+      ctx.font = "600 26px Inter";
+      ctx.fillText("Sealed on " + dateStr, W/2, 720);
+
+      // fingerprint / seal
+      ctx.beginPath();
+      ctx.arc(W/2, 820, 110, 0, Math.PI*2);
+      ctx.fillStyle = "rgba(255,45,109,0.10)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,45,109,0.65)";
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      ctx.font = "72px Inter";
+      ctx.fillStyle = "rgba(0,0,0,0.70)";
+      ctx.fillText("🫶", W/2, 845);
+
+      ctx.font = "700 22px Inter";
+      ctx.fillStyle = "rgba(0,0,0,0.60)";
+      ctx.fillText("Fingerprint Seal", W/2, 900);
+
+      // bottom note
+      ctx.font = "600 22px Inter";
+      ctx.fillStyle = "rgba(0,0,0,0.55)";
+      ctx.fillText("With love, kisses, and forever 💋😘", W/2, 955);
+    }
+
+    function openCertificate(autoDownload = true){
+      // Close popup + show certificate overlay
+      popup.classList.remove("show");
+      document.body.classList.remove("popup-open");
+
+      drawCertificate();
+      certOverlay.classList.add("show");
+
+      if (autoDownload){
+        // Try auto-download
+        setTimeout(() => downloadCertificate(), 250);
+      }
+    }
+
+    function downloadCertificate(){
+      const link = document.createElement("a");
+      link.download = "marriage-certificate.png";
+      link.href = certCanvas.toDataURL("image/png");
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    }
+
+    downloadCertBtn.addEventListener("click", downloadCertificate);
+    closeCertBtn.addEventListener("click", ()=>{
+      certOverlay.classList.remove("show");
+      burst(innerWidth/2, innerHeight/2, ["💗","✨","💞"], 18);
+    });
+
+    function setProgress(pct){
+      holdProgress.style.width = Math.max(0, Math.min(100, pct)) + "%";
+    }
+
+    function startHold(){
+      if (holdTimer) return;
+      holdStatus.textContent = "Keep holding… sealing your certificate 💍";
+      holdStart = performance.now();
+      setProgress(0);
+
+      const tick = () => {
+        const now = performance.now();
+        const pct = ((now - holdStart) / HOLD_MS) * 100;
+        setProgress(pct);
+
+        if (pct >= 100){
+          holdTimer = null;
+          holdStatus.textContent = "Sealed! Opening your certificate… 💖";
+          burst(innerWidth/2, innerHeight/2, ["💖","💞","✨","💘"], 24);
+          setTimeout(()=> openCertificate(true), 350);
+          return;
+        }
+        holdTimer = requestAnimationFrame(tick);
+      };
+      holdTimer = requestAnimationFrame(tick);
+    }
+
+    function cancelHold(){
+      if (!holdTimer) return;
+      cancelAnimationFrame(holdTimer);
+      holdTimer = null;
+      setProgress(0);
+      holdStatus.textContent = "Hold again to seal ✨";
+    }
+
+    // Works for both mobile + desktop
+    fingerBtn.addEventListener("pointerdown", (e)=>{
+      e.preventDefault();
+      startHold();
+    });
+    fingerBtn.addEventListener("pointerup", cancelHold);
+    fingerBtn.addEventListener("pointercancel", cancelHold);
+    fingerBtn.addEventListener("pointerleave", cancelHold);
+
+    // ---------------- DESKTOP CURSOR ----------------
     const dot = document.getElementById("cursorDot");
     const ring = document.getElementById("cursorRing");
-    if(!isTouch){
-      let mx=innerWidth/2,my=innerHeight/2, rx=mx, ry=my;
+    const desktop = matchMedia("(min-width: 861px)").matches;
+    const touch = matchMedia("(hover: none) and (pointer: coarse)").matches;
 
+    if(desktop && !touch){
+      let mx=innerWidth/2,my=innerHeight/2, rx=mx, ry=my;
       addEventListener("mousemove",(e)=>{
         mx=e.clientX; my=e.clientY;
         dot.style.left=mx+"px";
